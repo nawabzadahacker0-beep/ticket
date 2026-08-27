@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyWings Airlines - Book Your Flight</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+        }
+        .ticket-cut {
+            border-left: 3px dashed #cbd5e1;
+            position: relative;
+        }
+        .ticket-cut::before, .ticket-cut::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #0f172a;
+            border-radius: 50%;
+            left: -11px;
+        }
+        .ticket-cut::before { top: -10px; }
+        .ticket-cut::after { bottom: -10px; }
+    </style>
+</head>
+<body class="text-slate-100 p-4 md:p-8">
+
+    <!-- Header / Navbar -->
+    <header class="max-w-6xl mx-auto flex justify-between items-center py-4 px-6 bg-slate-800/60 backdrop-blur-md rounded-2xl border border-slate-700 shadow-lg mb-8">
+        <div class="flex items-center space-x-3">
+            <i class="fa-solid fa-plane-departure text-3xl text-blue-500"></i>
+            <span class="text-2xl font-bold tracking-wider text-white">SKYWINGS <span class="text-blue-500">AIR</span></span>
+        </div>
+        <div class="text-sm font-medium text-slate-300">
+            <i class="fa-solid fa-headset mr-2 text-blue-400"></i> 24/7 Support: +92 300 1234567
+        </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Booking Form Section -->
+        <div class="lg:col-span-7 bg-slate-800/80 backdrop-blur-md border border-slate-700 rounded-3xl p-6 md:p-8 shadow-2xl">
+            <h2 class="text-2xl font-bold mb-6 text-white flex items-center">
+                <i class="fa-solid fa-ticket-simple mr-3 text-blue-500"></i> Flight Ticket Booking
+            </h2>
+
+            <form id="bookingForm" onsubmit="generateTicket(event)" class="space-y-5">
+                
+                <!-- Passenger Details -->
+                <div class="border-b border-slate-700 pb-5">
+                    <h3 class="text-sm font-semibold text-blue-400 uppercase tracking-wider mb-3">Passenger Information</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-2">
+                            <label class="block text-xs text-slate-400 mb-1">Full Name (Passenger Name)</label>
+                            <input type="text" id="passName" required placeholder="e.g. Muhammad Ali" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Age</label>
+                            <input type="number" id="passAge" min="1" max="110" required placeholder="e.g. 28" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Passport Number</label>
+                            <input type="text" id="passPassport" required placeholder="e.g. PK8923451" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white uppercase focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Travel Date</label>
+                            <input type="date" id="flightDate" required class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flight Route Details -->
+                <div class="border-b border-slate-700 pb-5">
+                    <h3 class="text-sm font-semibold text-blue-400 uppercase tracking-wider mb-3">Flight Route</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">From (Kidr se Travel krna hai)</label>
+                            <select id="fromCountry" required onchange="calculatePrice()" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-blue-500">
+                                <option value="">Select Origin Country</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">To (Kidr jana hai)</label>
+                            <select id="toCountry" required onchange="calculatePrice()" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-blue-500">
+                                <option value="">Select Destination Country</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Class & Live Price -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Cabin Class</label>
+                        <select id="cabinClass" onchange="calculatePrice()" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-blue-500">
+                            <option value="economy">Economy Class</option>
+                            <option value="business">Business Class (+ $350)</option>
+                            <option value="first">First Class (+ $750)</option>
+                        </select>
+                    </div>
+
+                    <!-- Dynamic Price Display Box -->
+                    <div class="bg-blue-900/30 border border-blue-500/40 p-3.5 rounded-xl text-center">
+                        <span class="text-xs text-blue-300 uppercase tracking-wider block">Estimated Ticket Price</span>
+                        <span id="priceDisplay" class="text-2xl font-bold text-emerald-400">$0 USD</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 rounded-xl transition duration-200 shadow-lg shadow-blue-600/30 flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <span>Confirm & Generate Ticket</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Generated Boarding Pass Section -->
+        <div class="lg:col-span-5 flex flex-col justify-center">
+            
+            <div id="noTicketMsg" class="bg-slate-800/40 border border-slate-700 border-dashed rounded-3xl p-10 text-center text-slate-400">
+                <i class="fa-solid fa-plane-slash text-5xl mb-4 text-slate-600"></i>
+                <h3 class="text-lg font-medium text-slate-300">No Ticket Generated Yet</h3>
+                <p class="text-sm mt-1">Form fill karein aur "Confirm & Generate Ticket" par click karein apna Boarding Pass dekhne ke liye.</p>
+            </div>
+
+            <!-- The Ticket Preview (Hidden initially) -->
+            <div id="ticketResult" class="hidden bg-white text-slate-900 rounded-3xl shadow-2xl overflow-hidden border border-slate-300">
+                <!-- Top Header -->
+                <div class="bg-blue-600 text-white p-5 flex justify-between items-center">
+                    <div>
+                        <span class="text-xs tracking-widest uppercase font-semibold text-blue-200">Boarding Pass</span>
+                        <h4 class="text-xl font-bold">SKYWINGS AIR</h4>
+                    </div>
+                    <i class="fa-solid fa-plane text-2xl"></i>
+                </div>
+
+                <!-- Flight Route Overview -->
+                <div class="p-6 bg-slate-50 border-b border-slate-200 flex justify-between items-center text-center">
+                    <div>
+                        <p class="text-xs text-slate-500 font-semibold">FROM</p>
+                        <h3 id="tOrigin" class="text-lg font-bold text-slate-800">PAK</h3>
+                    </div>
+                    <div class="text-blue-500 flex flex-col items-center">
+                        <span class="text-[10px] text-slate-400 mb-1">Non-Stop</span>
+                        <i class="fa-solid fa-arrow-right-long text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-semibold">TO</p>
+                        <h3 id="tDest" class="text-lg font-bold text-slate-800">UAE</h3>
+                    </div>
+                </div>
+
+                <!-- Passenger and Flight details -->
+                <div class="p-6 grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <p class="text-[11px] text-slate-400">PASSENGER NAME</p>
+                        <p id="tName" class="font-bold text-slate-800 capitalize">-</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-slate-400">PASSPORT NO</p>
+                        <p id="tPassport" class="font-bold text-slate-800 uppercase">-</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-slate-400">AGE / CLASS</p>
+                        <p id="tAgeClass" class="font-bold text-slate-800">-</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-slate-400">TRAVEL DATE</p>
+                        <p id="tDate" class="font-bold text-slate-800">-</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-slate-400">FLIGHT / SEAT</p>
+                        <p id="tSeat" class="font-bold text-blue-600">SW-786 / 14A</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-slate-400">TOTAL PRICE</p>
+                        <p id="tPrice" class="font-bold text-emerald-600 text-base">$0 USD</p>
+                    </div>
+                </div>
+
+                <!-- Barcode Footer with Print Button -->
+                <div class="bg-slate-100 p-4 border-t border-slate-200 flex justify-between items-center">
+                    <div class="font-mono text-xs text-slate-400 tracking-widest">
+                        |||||||| | |||| ||| |||||||
+                    </div>
+                    <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs px-4 py-2 rounded-lg transition font-medium flex items-center space-x-1">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Print Ticket</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // List of all major world countries
+        const countries = [
+            "Pakistan", "United Arab Emirates", "Saudi Arabia", "United States", 
+            "United Kingdom", "Canada", "Australia", "Turkey", "Qatar", 
+            "Malaysia", "Germany", "France", "China", "Japan", "India", 
+            "Oman", "Kuwait", "Bahrain", "Singapore", "Thailand", "Italy", 
+            "Spain", "South Africa", "Brazil", "Switzerland", "Netherlands"
+        ].sort();
+
+        // Populate Country Dropdowns
+        const fromSelect = document.getElementById('fromCountry');
+        const toSelect = document.getElementById('toCountry');
+
+        countries.forEach(country => {
+            fromSelect.innerHTML += `<option value="${country}">${country}</option>`;
+            toSelect.innerHTML += `<option value="${country}">${country}</option>`;
+        });
+
+        // Set default minimum date as today
+        document.getElementById('flightDate').min = new Date().toISOString().split("T")[0];
+
+        // Dynamic Price Calculator
+        function calculatePrice() {
+            const from = fromSelect.value;
+            const to = toSelect.value;
+            const cabin = document.getElementById('cabinClass').value;
+            const priceDisplay = document.getElementById('priceDisplay');
+
+            if (!from || !to) {
+                priceDisplay.innerText = "$0 USD";
+                return 0;
+            }
+
+            if (from === to) {
+                priceDisplay.innerText = "Invalid Route";
+                return 0;
+            }
+
+            // Simple base price calculation logic
+            let basePrice = 350;
+            
+            // Adding variation based on destination string length for realism
+            basePrice += (from.length + to.length) * 15;
+
+            // Class Multipliers
+            if (cabin === 'business') basePrice += 350;
+            if (cabin === 'first') basePrice += 750;
+
+            priceDisplay.innerText = `$${basePrice} USD`;
+            return basePrice;
+        }
+
+        // Form Submit & Ticket Generator
+        function generateTicket(e) {
+            e.preventDefault();
+
+            const from = fromSelect.value;
+            const to = toSelect.value;
+            const name = document.getElementById('passName').value;
+            const age = document.getElementById('passAge').value;
+            const passport = document.getElementById('passPassport').value;
+            const date = document.getElementById('flightDate').value;
+            const cabin = document.getElementById('cabinClass').options[document.getElementById('cabinClass').selectedIndex].text.split(' (')[0];
+            const price = calculatePrice();
+
+            if (from === to) {
+                alert("Departure aur Destination Country same nahi ho sakte!");
+                return;
+            }
+
+            // Fill Ticket Preview Data
+            document.getElementById('tOrigin').innerText = from;
+            document.getElementById('tDest').innerText = to;
+            document.getElementById('tName').innerText = name;
+            document.getElementById('tPassport').innerText = passport;
+            document.getElementById('tAgeClass').innerText = `${age} yrs / ${cabin}`;
+            document.getElementById('tDate').innerText = date;
+            document.getElementById('tPrice').innerText = `$${price} USD`;
+
+            // Random Seat Generator
+            const seats = ["12A", "14B", "08F", "22C", "03A", "19D"];
+            const randomSeat = seats[Math.floor(Math.random() * seats.length)];
+            document.getElementById('tSeat').innerText = `SW-${Math.floor(100 + Math.random() * 900)} / ${randomSeat}`;
+
+            // Show Ticket
+            document.getElementById('noTicketMsg').classList.add('hidden');
+            document.getElementById('ticketResult').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
